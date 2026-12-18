@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1020" />
+<title>RUBIK LAB — Solver & CFOP Trainer</title>
+<style>
+:root{--bg:#080d1a;--panel:#111a2d;--panel2:#151f35;--line:#263550;--text:#eef4ff;--muted:#91a3bf;--cyan:#59d9f5;--violet:#9b8cff;--green:#69e0ad;--orange:#ffbd6b;--danger:#ff7587;--shadow:0 18px 55px #0005}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(900px 500px at 85% -10%,#263b68 0%,transparent 55%),radial-gradient(700px 450px at -20% 20%,#173a4d 0%,transparent 60%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit;border:1px solid var(--line);background:#18243a;border-radius:12px;padding:10px 13px;transition:.18s}button:hover{transform:translateY(-1px);border-color:#55739c;background:#20314d}button:active{transform:translateY(0)}button.primary{background:linear-gradient(110deg,#36bad8,#7e78ff);border:0;color:#07111e;font-weight:800}button.good{border-color:#2d775f;background:#12382f}button.ghost{background:transparent}button.small{padding:7px 10px;font-size:12px;border-radius:9px}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+header{max-width:1200px;margin:auto;padding:22px 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(140deg,#39d6ef,#9485ff);display:grid;place-items:center;color:#07111e;font-size:24px;font-weight:1000;box-shadow:0 8px 30px #54d7f544}.brand h1{font-size:18px;letter-spacing:2px;margin:0}.brand p{margin:3px 0 0;font-size:11px;color:var(--muted);letter-spacing:1.1px}.top-chip{font-size:11px;color:#a8bad5;border:1px solid #30415f;padding:8px 11px;border-radius:30px;background:#111a2d99}
+main{max-width:1200px;margin:auto;padding:8px 20px 60px}.tabs{display:flex;gap:7px;padding:7px;background:#0e1728;border:1px solid var(--line);border-radius:15px;width:max-content;max-width:100%;overflow:auto;margin:6px 0 18px}.tab{border:0;background:transparent;color:var(--muted);white-space:nowrap}.tab.active{background:#253653;color:white;box-shadow:inset 0 0 0 1px #48658b}
+.panel{background:linear-gradient(145deg,#131e33f2,#0f1728f5);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:18px}.grid-main{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);gap:16px}.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.section-title h2,.section-title h3{margin:0;font-size:16px}.eyebrow{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.cube-wrap{position:relative;background:radial-gradient(ellipse at center,#253a59 0%,#131e32 56%,#0c1424 100%);border:1px solid #2c4161;border-radius:17px;overflow:hidden;min-height:310px;display:grid;place-items:center;padding:8px}.cube-wrap twisty-player{width:min(100%,520px);height:310px;--twisty-player-control-panel-background:transparent;--twisty-player-background:transparent;color:white}.cube-fallback{display:none;color:var(--muted);text-align:center;font-size:13px;padding:25px}.cube-label{position:absolute;left:13px;top:12px;background:#08111dcc;border:1px solid #344968;border-radius:8px;padding:6px 9px;font-size:10px;color:#b9c9e2;z-index:1}.cube-controls{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.cube-controls button{min-width:52px;font-weight:800}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field-label{font-size:11px;color:var(--muted);margin:14px 0 7px;display:block}.field{width:100%;background:#0b1424;color:var(--text);border:1px solid #2b3d59;border-radius:12px;padding:12px;outline:none}.field:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #59d9f51c}textarea.field{resize:vertical;min-height:82px;line-height:1.55}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.grow{flex:1}.muted{color:var(--muted)}.tiny{font-size:11px}.status{margin-top:12px;padding:10px 12px;background:#0b1525;border:1px solid #293d5a;border-radius:11px;color:#b5c7e1;font-size:12px;line-height:1.5}.status strong{color:var(--green)}.solution{margin-top:12px;border:1px solid #2e765f;background:#10271f;border-radius:14px;padding:13px;display:none}.solution.show{display:block}.solution-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.moves{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.8;word-break:break-word;color:#c3f5df;margin:10px 0;font-size:13px}.stepbar{display:flex;align-items:center;gap:8px}.stepbar span{font-size:11px;color:#9bb9ad;min-width:70px}
+.info-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:13px}.stat{padding:11px;border:1px solid #263853;background:#0e1728;border-radius:12px}.stat b{font-size:17px;display:block}.stat span{font-size:10px;color:var(--muted)}
+.note{border-left:3px solid var(--orange);padding:10px 12px;background:#2c2418aa;border-radius:0 10px 10px 0;color:#e9c99b;font-size:12px;line-height:1.55;margin-top:12px}.notice{border-left:3px solid var(--cyan);padding:10px 12px;background:#102a36aa;border-radius:0 10px 10px 0;color:#b4eaf5;font-size:12px;line-height:1.55;margin-top:12px}
+.hidden{display:none!important}.subtabs{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 14px}.subtab{padding:8px 12px;font-size:12px}.subtab.active{border-color:#5b74a2;background:#263a5b;color:white}.catalog-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:12px 0}.catalog-tools input{flex:1;min-width:160px}.catalog-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.case{background:#0c1526;border:1px solid #263853;border-radius:14px;padding:13px;min-width:0}.case-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.case-name{font-size:13px;font-weight:800}.case-group{font-size:10px;color:#8fa6c6;border:1px solid #30415c;border-radius:30px;padding:4px 7px;white-space:nowrap}.case-alg{font-family:ui-monospace,monospace;font-size:12px;line-height:1.6;color:#b9eafa;word-break:break-word;margin:10px 0}.case-actions{display:flex;gap:6px;flex-wrap:wrap}.pill{display:inline-flex;padding:5px 8px;background:#1d2c45;color:#9fb2d2;border-radius:8px;font-size:10px}.lesson-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lesson{padding:15px;border:1px solid #2a3d5c;border-radius:15px;background:linear-gradient(135deg,#14233a,#10192a)}.lesson h3{font-size:14px;margin:0 0 8px}.lesson p,.lesson li{font-size:12px;color:#afc0d9;line-height:1.65}.lesson ul{padding-left:17px;margin:8px 0}.alg-box{font-family:ui-monospace,monospace;color:#bdeeff;background:#0a1423;padding:9px;border:1px solid #2a3d59;border-radius:10px;font-size:12px;line-height:1.65;margin-top:9px}.notation-table{width:100%;border-collapse:collapse;font-size:12px}.notation-table td,.notation-table th{padding:10px 8px;border-bottom:1px solid #263853;text-align:left}.notation-table th{color:#9eb4d3;font-size:10px;text-transform:uppercase;letter-spacing:.8px}.notation-table td:first-child{font-family:ui-monospace,monospace;font-weight:900;color:#73e3f8}.color-entry{margin-top:14px;padding:12px;border:1px solid #2b3d59;border-radius:14px;background:#0b1424}.face-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}.face-editor{padding:9px;border:1px solid #293d5a;border-radius:12px;background:#111d31}.face-editor h4{margin:0 0 7px;font-size:11px;color:#a9bfdc}.stickers{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px}.sticker{aspect-ratio:1;border:2px solid #ffffff35;border-radius:5px;padding:0;min-width:0}.palette{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.swatch{width:25px;height:25px;border-radius:50%;padding:0;border:2px solid #ffffff55}.swatch.selected{outline:2px solid white;outline-offset:2px}.color-grid-wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.cfop-visual{display:flex;align-items:center;gap:14px;margin:10px 0 12px;flex-wrap:wrap}.mini-cube{display:grid;grid-template-columns:repeat(3,25px);gap:3px;padding:7px;background:#080f1d;border:1px solid #304765;border-radius:10px}.mini-cube span{width:25px;height:25px;border-radius:5px;border:1px solid #ffffff40;background:#26364c}.mini-cube .w{background:#f4f5f7}.mini-cube .y{background:#f2ca35}.mini-cube .g{background:#25a66a}.mini-cube .r{background:#dc454d}.mini-cube .b{background:#397bd0}.mini-cube .o{background:#f28a35}.visual-caption{font-size:11px;color:#aebfd8;line-height:1.55;flex:1;min-width:130px}.stage-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.stage-flow div{padding:10px 7px;text-align:center;background:#0b1525;border:1px solid #2a405e;border-radius:11px;font-size:11px;color:#c4d7f1}.stage-flow b{display:block;color:var(--cyan);font-size:14px;margin-bottom:4px}.lesson .diagram-title{font-size:10px;color:var(--cyan);font-weight:800;letter-spacing:1px;margin-top:7px}
+
+.footer{text-align:center;color:#8298b9;font-size:11px;margin-top:22px;line-height:1.9}.maker{display:inline-block;margin-top:7px;padding:7px 13px;border:1px solid #3a547a;border-radius:30px;color:#9feaff;font-weight:900;letter-spacing:1.5px;background:linear-gradient(90deg,#14253d,#202747);box-shadow:0 0 22px #59d9f522}.empty{text-align:center;padding:30px;color:var(--muted);font-size:12px}.load{color:var(--orange)}.count{font-variant-numeric:tabular-nums}
+@media(max-width:850px){.grid-main{grid-template-columns:1fr}.cube-wrap{min-height:280px}.cube-wrap twisty-player{height:275px}.catalog-grid{grid-template-columns:1fr}}
+@media(max-width:540px){header{padding:16px 14px 10px}.brand h1{font-size:15px}.top-chip{display:none}main{padding:6px 12px 40px}.panel{padding:13px;border-radius:16px}.tabs{width:100%;justify-content:space-between}.tab{padding:9px 10px;font-size:12px}.lesson-grid{grid-template-columns:1fr}.info-strip{gap:6px}.stat{padding:9px}.stat b{font-size:15px}.cube-wrap{min-height:250px}.cube-wrap twisty-player{height:250px}.two-col{grid-template-columns:1fr 1fr}}
+
+/* v1.5 — mobile-first CFOP academy refresh */
+:root{--panel-glass:#101b30;--soft-line:#2c4262;--electric:#66e5f7}
+body{background:radial-gradient(700px 380px at 90% -5%,#263d67 0%,transparent 60%),radial-gradient(650px 420px at -15% 25%,#123c49 0%,transparent 58%),var(--bg)}
+header{padding-top:18px}.brand .logo{box-shadow:0 0 0 5px #59d9f512,0 12px 30px #59d9f533}
+.tabs{position:sticky;top:8px;z-index:30;backdrop-filter:blur(16px);box-shadow:0 10px 26px #0003}
+.tab{font-weight:750}.panel{backdrop-filter:blur(12px)}
+#cfop>.panel{padding:clamp(14px,2.5vw,24px)}
+.cfop-hero{position:relative;overflow:hidden;padding:clamp(17px,3vw,28px);border:1px solid #38577d;border-radius:20px;background:radial-gradient(ellipse at 90% 0%,#28516b80,transparent 44%),linear-gradient(135deg,#172a46,#101a2c 72%);margin-bottom:16px}
+.cfop-hero:after{content:'CFOP';position:absolute;right:8px;bottom:-26px;font-size:clamp(68px,13vw,130px);font-weight:1000;letter-spacing:-8px;color:#ffffff07;pointer-events:none}
+.cfop-hero h2{font-size:clamp(20px,3vw,27px);margin:5px 0 7px}.cfop-hero p{max-width:680px;color:#b1c5df;font-size:12px;line-height:1.7;margin:0}
+.cfop-counts{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}.cfop-counts span{font-size:10px;padding:7px 10px;border:1px solid #3b5a7a;background:#0b1729;border-radius:30px;color:#d4e9fb}
+.subtabs{position:sticky;top:68px;z-index:20;padding:7px;margin:0 0 15px;border:1px solid #2a3d5a;border-radius:15px;background:#0c1525eF;backdrop-filter:blur(16px);flex-wrap:nowrap;overflow:auto;scrollbar-width:thin}
+.subtab{flex:0 0 auto;font-weight:800;border-radius:10px}.subtab.active{background:linear-gradient(110deg,#1d5265,#34345e);border-color:#4d9caf;box-shadow:0 5px 18px #59d9f51a}
+.stage-flow{gap:9px}.stage-flow>div{position:relative;border-color:#334968;background:linear-gradient(145deg,#14243b,#0b1525);min-height:68px}.stage-flow>div b{font-size:12px}.stage-flow>div:nth-child(2) b{color:#a99bff}.stage-flow>div:nth-child(3) b{color:#ffd36b}.stage-flow>div:nth-child(4) b{color:#69e0ad}
+.stage-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.stage-guide .lesson{position:relative;overflow:hidden}.stage-guide .lesson:before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cyan)}.stage-guide h3{font-size:15px}.stage-guide p,.stage-guide li{font-size:12px}.guide-callout{margin-top:12px;padding:12px;border-radius:12px;background:#0a1526;border:1px solid #2a405e;font-size:12px;color:#bed4ee;line-height:1.6}
+.case-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,.42fr) minmax(145px,.42fr);gap:9px;margin:12px 0}.case-toolbar .field{min-width:0;margin:0}.case-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 12px}.case-summary strong{font-size:12px;color:#d9e9fc}.case-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.case-card{overflow:hidden;min-width:0;border:1px solid #2a405e;border-radius:16px;background:linear-gradient(145deg,#111e33,#0b1424);transition:transform .18s,border-color .18s,box-shadow .18s}.case-card:hover{transform:translateY(-2px);border-color:#52749c;box-shadow:0 12px 28px #0003}.case-art{position:relative;display:grid;place-items:center;min-height:134px;padding:10px;background:radial-gradient(ellipse at center,#263d5a,#101b2f 72%);border-bottom:1px solid #263a56}.case-art img{display:block;width:100%;height:124px;object-fit:contain;filter:drop-shadow(0 8px 14px #0005)}.case-index{position:absolute;left:10px;top:10px;background:#07111edb;border:1px solid #46607f;border-radius:8px;padding:5px 7px;font-size:10px;color:#cce6ff}.case-learned{position:absolute;right:10px;top:10px;background:#12382f;border:1px solid #31735d;border-radius:20px;padding:5px 8px;font-size:10px;color:#8af0c6}.case-content{padding:12px}.case-content h3{font-size:14px;margin:8px 0 5px;line-height:1.35}.case-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.case-group-tag,.case-id-tag{font-size:10px;color:#a9c1df;background:#1a2a42;border:1px solid #2f4666;padding:4px 7px;border-radius:20px}.case-alg-preview{padding:9px;margin:10px 0;border:1px solid #2b405f;border-radius:10px;background:#081321;color:#bfeeff;font:12px/1.65 ui-monospace,monospace;overflow-wrap:anywhere}.case-card-actions{display:flex;gap:7px}.case-card-actions button{flex:1;font-size:11px;padding:9px 7px}.case-card-actions .learn-button.done{background:#10372d;border-color:#32765d;color:#9bf0c7}
+.case-detail-backdrop{position:fixed;inset:0;z-index:100;background:#020712d9;backdrop-filter:blur(9px);display:none;align-items:flex-end;justify-content:center;padding:16px}.case-detail-backdrop.open{display:flex}.case-detail{width:min(780px,100%);max-height:min(91dvh,900px);overflow:auto;border:1px solid #3b5678;border-radius:22px;background:linear-gradient(145deg,#15243b,#091321);box-shadow:0 28px 90px #0009;padding:17px;animation:detailIn .2s ease-out}.case-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.case-detail-head h2{font-size:19px;margin:5px 0}.case-detail-grid{display:grid;grid-template-columns:minmax(190px,.75fr) minmax(0,1.25fr);gap:15px;margin-top:14px}.case-detail-image{min-height:200px;border:1px solid #304966;border-radius:15px;background:radial-gradient(ellipse at center,#293e5b,#0a1423);display:grid;place-items:center;padding:12px}.case-detail-image img{max-width:100%;max-height:250px;object-fit:contain}.case-instructions{border:1px solid #2b4262;border-radius:14px;background:#0b1729;padding:13px}.case-instructions h3,.move-guide h3{font-size:13px;margin:0 0 8px}.case-instructions p{font-size:12px;color:#b5c8e1;line-height:1.7;margin:7px 0}.case-formula{font:13px/1.75 ui-monospace,monospace;color:#c6f0ff;overflow-wrap:anywhere;background:#07111e;border:1px solid #2e4666;border-radius:11px;padding:12px;margin:13px 0}.move-guide{margin-top:14px}.move-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;counter-reset:move}.move-step{display:flex;align-items:center;gap:9px;padding:9px;border-radius:10px;background:#101e32;border:1px solid #273e5d;min-width:0}.move-step b{display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:8px;background:#203a56;color:#79e4f4;font:800 11px ui-monospace,monospace}.move-step span{font-size:11px;color:#bbcee5;line-height:1.4}.case-detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.case-detail-actions button{flex:1;min-width:140px}.case-alt{margin-top:10px;font-size:11px;color:#aebfda;line-height:1.6}.case-loading{padding:24px;border:1px dashed #3d5877;border-radius:14px;text-align:center;color:#a9bdd7;font-size:12px}
+@keyframes detailIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.case-toolbar{grid-template-columns:1fr 1fr}.case-toolbar input{grid-column:1/-1}.case-grid{grid-template-columns:1fr 1fr}.case-detail-grid{grid-template-columns:1fr}.case-detail-image{min-height:160px}.case-detail-image img{max-height:190px}.case-detail-backdrop{padding:8px}.case-detail{max-height:94dvh;border-radius:19px;padding:13px}.subtabs{top:64px}}
+@media(max-width:520px){header{padding:14px 12px 8px}.brand h1{font-size:15px}.brand p{font-size:9px;letter-spacing:.6px}main{padding-left:10px;padding-right:10px}.tabs{top:5px}.cfop-hero{border-radius:16px}.stage-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.stage-guide{grid-template-columns:1fr}.case-toolbar{grid-template-columns:1fr 1fr}.case-grid{grid-template-columns:1fr}.case-art{min-height:150px}.case-art img{height:140px}.case-card{display:grid;grid-template-columns:112px minmax(0,1fr)}.case-art{min-height:100%;border-bottom:0;border-right:1px solid #263a56;padding:7px}.case-art img{height:112px}.case-index{left:6px;top:6px;font-size:9px}.case-learned{right:5px;top:6px;font-size:9px}.case-content{padding:10px}.case-content h3{font-size:13px}.case-alg-preview{font-size:10px;margin:7px 0;padding:7px}.case-card-actions button{font-size:10px}.move-steps{grid-template-columns:1fr 1fr}.case-detail-head h2{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* v1.7.1 — final CDN path fix and reliability pass */
+.practice-launch{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.practice-panel{margin:14px 0 16px;border:1px solid #3b6382;border-radius:18px;background:radial-gradient(ellipse at 100% 0%,#24556a66,transparent 42%),linear-gradient(145deg,#12243b,#0a1424);padding:15px;box-shadow:0 14px 36px #0003}
+.practice-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.practice-head h3{margin:4px 0;font-size:17px}.practice-head p{margin:4px 0;color:#a9bdd8;font-size:11px;line-height:1.55}
+.practice-stats{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.practice-stats span{padding:6px 9px;border:1px solid #304b69;background:#0b1728;border-radius:20px;color:#c1d6ed;font-size:10px}
+.practice-controls{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin:12px 0}
+.practice-controls .field{margin:0;min-width:0}.practice-clock{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#081321;border:1px solid #2b4564;border-radius:12px;padding:9px 11px;margin:10px 0}.practice-clock strong{font:800 21px ui-monospace,monospace;color:#79e5f2;min-width:58px}.practice-card{display:grid;grid-template-columns:minmax(150px,.72fr) minmax(0,1.28fr);gap:14px;padding:13px;border:1px solid #2c4564;border-radius:15px;background:#0a1424;min-height:160px}
+.practice-art{display:grid;place-items:center;min-height:150px;border-radius:12px;background:radial-gradient(ellipse at center,#2c4564,#101b2d 75%);overflow:hidden;padding:9px}.practice-art img{max-width:100%;max-height:190px;object-fit:contain}.practice-art .practice-cross-art{font-size:42px;filter:drop-shadow(0 5px 15px #59d9f544)}
+.practice-info h4{font-size:16px;margin:2px 0 7px}.practice-info p{font-size:12px;line-height:1.65;color:#afc4df;margin:7px 0}.practice-alg{display:none;padding:11px;margin:10px 0;border:1px solid #2d506b;border-radius:11px;background:#07111e;color:#c8f1ff;font:13px/1.7 ui-monospace,monospace;overflow-wrap:anywhere}.practice-alg.visible{display:block}.practice-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}.practice-actions button{flex:1;min-width:110px}.practice-ratings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}.practice-ratings button{padding:10px 5px;font-size:11px;font-weight:800}.practice-ratings button:nth-child(1){border-color:#a75360;background:#3a1d2a}.practice-ratings button:nth-child(2){border-color:#86633e;background:#352819}.practice-ratings button:nth-child(3){border-color:#39755f;background:#153329}.practice-ratings button:nth-child(4){border-color:#427c92;background:#14313c}.practice-feedback{font-size:11px;color:#a9bfd8;line-height:1.6;margin-top:9px}.practice-scramble{font:13px/1.85 ui-monospace,monospace;color:#c4edff;overflow-wrap:anywhere;background:#07111e;border:1px dashed #355878;border-radius:11px;padding:10px;margin:9px 0}
+@media(max-width:620px){.practice-controls{grid-template-columns:1fr 1fr}.practice-controls select{grid-column:1/-1}.practice-card{grid-template-columns:1fr}.practice-art{min-height:130px}.practice-art img{max-height:150px}.practice-ratings{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">✣</div><div><h1>RUBIK LAB</h1><p>SOLVER · CFOP ACADEMY · 2×2 — 5×5</p></div></div>
+  <div class="top-chip">✦ LOCAL WORKSPACE · MOBILE READY</div>
+</header>
+<main>
+  <nav class="tabs" aria-label="Điều hướng">
+    <button class="tab active" data-tab="solver">⌁ Giải Rubik</button>
+    <button class="tab" data-tab="cfop">▦ Học CFOP</button>
+    <button class="tab" data-tab="notation">⌨ Ký hiệu</button>
+  </nav>
+
+  <section id="solver" class="tabpage">
+    <div class="grid-main">
+      <div class="panel">
+        <div class="section-title"><div><div class="eyebrow">Interactive puzzle</div><h2>Mô hình Rubik</h2></div><span class="pill" id="sizeBadge">3×3×3</span></div>
+        <div class="cube-wrap">
+          <div class="cube-label">KÉO ĐỂ XOAY GÓC NHÌN · CUBE VIEW</div>
+          <twisty-player id="viewer" puzzle="3x3x3" alg="" background="none" control-panel="none" hint-facelets="none" camera-latitude="25" camera-longitude="35" experimental-setup-anchor="start" timestamp="end"></twisty-player>
+          <div class="cube-fallback" id="cubeFallback">Đang tải mô hình 3D…<br/>Cần kết nối Internet lần đầu để tải thư viện hiển thị.</div>
+        </div>
+        <div class="cube-controls" id="moveButtons"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="small" id="undoBtn">↶ Hoàn tác</button>
+          <button class="small" id="resetBtn">⟲ Đưa về solved</button>
+          <button class="small" id="copyStateBtn">Sao chép lịch sử</button>
+          <span class="grow"></span><span class="tiny muted" id="moveCount">0 bước</span>
+        </div>
+        <div class="info-strip">
+          <div class="stat"><b id="statSize">3×3</b><span>Kích thước</span></div>
+          <div class="stat"><b id="statMoves">0</b><span>Số bước đã nhập</span></div>
+          <div class="stat"><b id="statMode">Kociemba 3×3</b><span>Chế độ giải</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="section-title"><div><div class="eyebrow">Solve engine</div><h2>Điều khiển & giải</h2></div><span class="pill">v1.7.1 FINAL</span></div>
+        <label class="field-label" for="sizeSelect">Chọn loại Rubik</label>
+        <select class="field" id="sizeSelect">
+          <option value="2">2×2×2 — Pocket Cube</option><option value="3" selected>3×3×3 — Standard</option><option value="4">4×4×4 — Revenge</option><option value="5">5×5×5 — Professor</option>
+        </select>
+        <div class="two-col">
+          <button class="primary" id="scrambleBtn">⤨ Xáo trộn ngẫu nhiên</button>
+          <button id="solveBtn" class="good">✦ Tìm lời giải</button>
+        </div>
+        <div class="color-entry">
+          <div class="section-title"><div><div class="eyebrow">Manual color input</div><h3>Nhập màu từng ô Rubik</h3></div><span class="pill">Không cần nhớ scramble</span></div>
+          <div class="tiny muted">Chọn màu ở bảng màu, sau đó chạm từng ô để tô đúng theo khối thật. Nhìn cố định khối: U trên, F trước, R phải, L trái, B sau, D dưới.</div>
+          <div class="palette" id="colorPalette"></div>
+          <div class="color-grid-wrap" id="colorFaces"></div>
+          <div class="row" style="margin-top:10px"><button class="small" id="resetColors">↺ Màu đã giải</button><button class="small primary" id="useColors">Đọc màu & tìm lời giải</button></div>
+          <div class="tiny muted" id="colorHint" style="margin-top:8px">Với 3×3, bộ giải sẽ kiểm tra màu và tạo lời giải. Các kích thước 2×2/4×4/5×5 hiện hỗ trợ nhập màu, chưa có engine giải trạng thái màu hoàn chỉnh.</div>
+        </div>
+        <label class="field-label" for="scrambleInput">Hoặc nhập scramble / chuỗi bước (tùy chọn)</label>
+        <textarea class="field" id="scrambleInput" placeholder="Ví dụ: R U R' U' F2 D L2 ..."></textarea>
+        <div class="row" style="margin-top:8px"><button class="small" id="loadScrambleBtn">Nạp chuỗi vào khối</button><button class="small ghost" id="clearInputBtn">Xóa ô nhập</button></div>
+        <div class="status" id="statusText">Sẵn sàng. Hãy xáo trộn, nhập chuỗi xoay hoặc nhập màu 3×3 để dựng trạng thái.</div>
+        <div class="solution" id="solutionBox">
+          <div class="solution-head"><strong style="font-size:13px;color:#8cebc2">LỜI GIẢI TÌM ĐƯỢC</strong><span class="pill" id="solutionMeta">0 bước</span></div>
+          <div class="moves" id="solutionMoves"></div>
+          <div class="stepbar"><button class="small" id="prevStep">← Lùi</button><button class="small primary" id="nextStep">Bước tiếp →</button><button class="small" id="applyAll">Chạy hết</button><span id="stepCounter">0 / 0</span></div>
+          <div class="tiny muted" style="margin-top:9px">Mỗi lần bấm “Bước tiếp”, mô hình sẽ thực hiện đúng một move.</div>
+        </div>
+        <div class="note"><b>Giới hạn minh bạch:</b> Chỉ 3×3 dùng bộ giải Kociemba cho trạng thái nhập màu hoặc chuỗi xoay mặt ngoài. 2×2, 4×4 và 5×5 hiện giải bằng cách đảo ngược đúng chuỗi thao tác đã tạo trong ứng dụng; chưa hỗ trợ giải trực tiếp trạng thái nhập màu của các cỡ này.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cfop" class="tabpage hidden">
+    <div class="panel">
+      <div class="cfop-hero">
+        <div class="eyebrow">RUBIK LAB ACADEMY · 3×3 SPEEDCUBING</div>
+        <h2>Học CFOP theo từng tình huống</h2>
+        <p>Chọn giai đoạn, tìm đúng hình trên khối của bạn, mở case để xem ảnh nhận dạng, công thức và hướng dẫn từng nước. Học từ dễ đến khó, đánh dấu những case đã thuộc.</p>
+        <div class="cfop-counts"><span>✦ Cross · tư duy theo scramble</span><span>41 F2L</span><span>57 OLL</span><span>21 PLL</span><span>✎ MAKE BY QUỐC HUY</span></div>
+        <div class="practice-launch"><button class="primary" id="openPracticeBtn">🎯 Mở phòng luyện tập</button><span class="tiny muted">Ôn ngẫu nhiên · tự kiểm tra · lưu tiến độ trên thiết bị</span></div>
+      </div>
+      <section id="practicePanel" class="practice-panel hidden" aria-label="Phòng luyện tập CFOP">
+        <div class="practice-head"><div><div class="eyebrow">CFOP PRACTICE STUDIO</div><h3>Phòng luyện tập</h3><p>Nhìn tình huống trước, tự nhớ cách xử lý, sau đó mới mở gợi ý và đáp án. Kết quả được lưu trong trình duyệt này.</p></div><button id="closePracticeBtn" class="small ghost">Đóng ✕</button></div>
+        <div class="practice-stats"><span id="practiceTotal">0 lượt luyện</span><span id="practiceAgain">0 cần ôn</span><span id="practiceMastered">0 đã vững</span><span id="practiceStageLabel">Cross</span></div>
+        <div class="practice-controls">
+          <select id="practiceStage" class="field" aria-label="Chọn giai đoạn luyện tập">
+            <option value="cross">Cross · lập kế hoạch</option><option value="f2l">F2L · ghép cặp</option><option value="oll">OLL · định hướng</option><option value="pll">PLL · hoán vị</option>
+          </select>
+          <button id="newPracticeBtn" class="primary">🎲 Bài mới</button>
+          <button id="practiceResetClockBtn" class="small">↺ Đặt giờ</button>
+        </div>
+        <div class="practice-clock"><strong id="practiceClock">00:00</strong><button id="practiceClockToggle" class="small">▶ Bắt đầu giờ</button><span class="tiny muted" id="practiceClockHint">Bấm bắt đầu khi sẵn sàng.</span></div>
+        <article class="practice-card" id="practiceCard">
+          <div class="practice-art"><div class="practice-cross-art">✣</div></div>
+          <div class="practice-info"><div class="eyebrow">SẴN SÀNG</div><h4>Chọn giai đoạn rồi nhấn “Bài mới”</h4><p>Mỗi bài sẽ yêu cầu bạn quan sát và tự trả lời trước khi xem đáp án.</p></div>
+        </article>
+        <div class="practice-actions" id="practiceActionRow"><button id="practiceHintBtn" class="ghost" disabled>💡 Gợi ý</button><button id="practiceAnswerBtn" class="ghost" disabled>👁 Xem đáp án</button><button id="practiceNextBtn" class="primary" disabled>→ Bài tiếp theo</button></div>
+        <div id="practiceAnswer" class="practice-alg"></div>
+        <div class="practice-feedback" id="practiceFeedback">Sau khi xem đáp án, tự đánh giá mức độ nhớ của bạn để hệ thống ghi lại tiến độ.</div>
+        <div class="practice-ratings" id="practiceRatings">
+          <button data-rating="again" disabled>↻ Chưa nhớ</button><button data-rating="hard" disabled>◷ Khó nhớ</button><button data-rating="good" disabled>✓ Nhớ được</button><button data-rating="easy" disabled>★ Rất dễ</button>
+        </div>
+      </section>
+      <div class="subtabs" id="cfopTabs">
+        <button class="subtab active" data-cfop="cross">1. Cross</button><button class="subtab" data-cfop="f2l">2. F2L · 41 cases</button><button class="subtab" data-cfop="oll">3. OLL · 57 cases</button><button class="subtab" data-cfop="pll">4. PLL · 21 cases</button>
+      </div>
+      <div class="lesson panel" style="margin-bottom:14px;background:#0d192b">
+        <div class="eyebrow">LỘ TRÌNH GIẢI 3×3</div>
+        <h3 style="margin-top:5px">Từ dấu cộng đến hoàn thành Rubik</h3>
+        <div class="stage-flow"><div><b>① CROSS</b>Dấu cộng đáy</div><div><b>② F2L</b>Ghép 4 cặp góc-cạnh</div><div><b>③ OLL</b>Đưa vàng lên mặt U</div><div><b>④ PLL</b>Đổi vị trí tầng cuối</div></div>
+        <p class="tiny muted">F2L/OLL/PLL có thư viện case riêng và ảnh nhận dạng. Cross không có bộ case cố định: mỗi scramble là một bài lập kế hoạch riêng.</p>
+      </div>
+      <div id="crossPanel" class="cfoppanel">
+        <div class="stage-guide">
+          <article class="lesson"><div class="eyebrow">CROSS · MỤC TIÊU</div><h3>Tạo dấu cộng ở mặt đáy</h3><div class="cfop-visual"><div class="mini-cube"><span class="w"></span><span class="g"></span><span class="w"></span><span class="b"></span><span class="w"></span><span class="r"></span><span class="w"></span><span class="o"></span><span class="w"></span></div><div class="visual-caption">4 cạnh trắng tạo thành dấu cộng quanh tâm trắng. Màu cạnh bên phải trùng với tâm của mặt bên.</div></div><p>Đặt màu trắng ở đáy (D). Nhìn cả hai màu của từng cạnh, không chỉ sticker trắng.</p></article>
+          <article class="lesson"><div class="eyebrow">NHẬN DẠNG CẠNH</div><h3>Kiểm tra từng cạnh trắng</h3><ul><li>Tìm 4 mảnh cạnh có màu trắng.</li><li>Nhận ra màu còn lại của từng cạnh: đỏ, xanh lá, cam hoặc xanh dương.</li><li>So màu đó với tâm mặt tương ứng.</li><li>Đưa cạnh xuống D đúng hướng, không làm hỏng cạnh đã ghép.</li></ul></article>
+          <article class="lesson"><div class="eyebrow">LẬP KẾ HOẠCH</div><h3>Inspection trước khi xoay</h3><ul><li>Chọn cách cầm khối và giữ nguyên hướng trong lúc quan sát.</li><li>Ước lượng đường đi của cả 4 cạnh trước move đầu tiên.</li><li>Ưu tiên giải nhiều cạnh liên tiếp, hạn chế xoay cả khối.</li><li>Kiểm tra đủ 4 màu cạnh bên sau khi hoàn tất.</li></ul><div class="alg-box">F2 · đưa cạnh trước xuống đáy<br/>D / D' · căn chỉnh cạnh đã ở đáy<br/>R U R' · ví dụ một trigger đưa mảnh qua vùng phải</div></article>
+          <article class="lesson"><div class="eyebrow">TỰ LUYỆN</div><h3>Thang mục tiêu Cross</h3><ul><li>Mới học: hoàn thành đúng, không giới hạn move.</li><li>Tiếp theo: thử giải trong _cross_ inspection 15 giây.</li><li>Nâng cao: giảm số move và hạn chế regrip.</li><li>Cuối cùng: lập kế hoạch Cross + cặp F2L đầu tiên.</li></ul><p>Không có một công thức duy nhất dùng cho mọi Cross. Mỗi scramble cần quan sát vị trí và hướng của 4 cạnh.</p></article>
+        </div>
+        <div class="guide-callout"><b>Mẹo nhớ:</b> Cross đúng không chỉ là dấu cộng trắng. Mỗi sticker cạnh ở mặt bên phải khớp với tâm cùng màu. Khi đã đúng, chuyển sang F2L mà không xoay đổi hướng khối tùy tiện.</div>
+      </div>
+      <div id="catalogPanel" class="cfoppanel hidden">
+        <div class="case-toolbar">
+          <input id="caseSearch" class="field" placeholder="⌕ Tìm tên, mã case, công thức…" aria-label="Tìm case CFOP"/>
+          <select id="caseGroup" class="field" aria-label="Lọc nhóm"><option value="">Tất cả nhóm</option></select>
+          <select id="caseProgress" class="field" aria-label="Lọc tiến độ"><option value="all">Tất cả case</option><option value="todo">Chưa thuộc</option><option value="done">Đã thuộc</option></select>
+        </div>
+        <div class="case-summary"><strong id="catalogInfo">Tải thư viện case CFOP…</strong><span class="pill count" id="catalogCount">0 case</span></div>
+        <div id="caseGrid" class="case-grid"><div class="case-loading">Đang tải 41 F2L · 57 OLL · 21 PLL…</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="notation" class="tabpage hidden">
+    <div class="panel">
+      <div class="section-title"><div><div class="eyebrow">Singmaster notation</div><h2>Bảng ký hiệu xoay Rubik</h2></div><span class="pill">F · R · U · D · L · B</span></div>
+      <div class="notice">Quy tắc: nhìn thẳng vào chính mặt đang xoay. Không có dấu ' là xoay thuận chiều kim đồng hồ; có dấu ' là ngược chiều; số 2 là xoay 180°.</div>
+      <table class="notation-table"><thead><tr><th>Ký hiệu</th><th>Nghĩa</th><th>Chú giải dễ nhớ</th></tr></thead><tbody>
+        <tr><td>F</td><td>Front — mặt trước</td><td>Trước thuận (90°)</td></tr><tr><td>F'</td><td>Front inverse</td><td>Trước ngược (90°)</td></tr><tr><td>F2</td><td>Front double</td><td>Trước 180°</td></tr>
+        <tr><td>R</td><td>Right — mặt phải</td><td>Phải thuận (90°)</td></tr><tr><td>R'</td><td>Right inverse</td><td>Phải ngược (90°)</td></tr><tr><td>R2</td><td>Right double</td><td>Phải 180°</td></tr>
+        <tr><td>U / D</td><td>Up / Down</td><td>Mặt trên / mặt dưới</td></tr><tr><td>L / B</td><td>Left / Back</td><td>Mặt trái / mặt sau</td></tr>
+        <tr><td>r / Rw</td><td>Right wide</td><td>Hai lớp bên phải cùng xoay</td></tr><tr><td>f / Fw</td><td>Front wide</td><td>Hai lớp phía trước cùng xoay</td></tr><tr><td>3Rw</td><td>Ba lớp phải</td><td>Ba lớp bên phải cùng xoay (khối lớn)</td></tr>
+        <tr><td>M / E / S</td><td>Slice moves</td><td>Lớp giữa: giữa trái-phải / trên-dưới / trước-sau</td></tr><tr><td>x / y / z</td><td>Rotations</td><td>Xoay toàn bộ khối quanh trục phải / trên / trước</td></tr>
+      </tbody></table>
+      <div class="lesson-grid" style="margin-top:15px"><article class="lesson"><h3>Ví dụ đọc công thức</h3><div class="alg-box">R U R' U'<br/>Phải thuận → Trên thuận → Phải ngược → Trên ngược</div></article><article class="lesson"><h3>Chữ thường khác gì chữ hoa?</h3><p>Trong ký hiệu mở rộng, <b>R</b> chỉ xoay lớp ngoài bên phải; <b>r</b> hoặc <b>Rw</b> xoay hai lớp bên phải cùng lúc. Tương tự <b>f/Fw</b> là hai lớp phía trước.</p></article></div>
+    </div>
+  </section>
+  <div class="footer">RUBIK LAB v1.7.1 FINAL · MAKE BY QUỐC HUY · Chạy trực tiếp trong trình duyệt · Không cần tài khoản<br/>Bộ giải Kociemba, mô hình 3D và thư viện case cần Internet để tải thư viện ngoài.<br/><span class="maker">✦ MAKE BY QUỐC HUY ✦</span></div>
+</main>
+
+
+<div class="case-detail-backdrop" id="caseDetailBackdrop" role="presentation" aria-hidden="true">
+  <section class="case-detail" role="dialog" aria-modal="true" aria-labelledby="caseDetailTitle">
+    <div class="case-detail-head"><div><div class="eyebrow" id="caseDetailEyebrow">CFOP CASE GUIDE</div><h2 id="caseDetailTitle">Hướng dẫn case</h2><div class="case-meta" id="caseDetailMeta"></div></div><button class="small" id="closeCaseDetail" aria-label="Đóng hướng dẫn">✕</button></div>
+    <div id="caseDetailBody"></div>
+  </section>
+</div>
+
+<script type="module" src="https://cdn.cubing.net/v0/js/cubing/twisty"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const state = { size:3, history:[], solution:[], step:0, solverReady:false, catalog:{f2l:[],oll:[],pll:[]}, catalogLoaded:false, cfop:'cross', learned:(()=>{try{return JSON.parse(localStorage.getItem('rubikLabLearned')||'{}')}catch(e){return {}}})(), colors:{}, selectedColor:'W', colorMode:false };
+  const player = $('viewer');
+  const outer = ['U','R','F','D','L','B'];
+  const wide = ['Uw','Rw','Fw','Dw','Lw','Bw'];
+  const sleep = ms => new Promise(r=>setTimeout(r,ms));
+  const setStatus = (html) => $('statusText').innerHTML = html;
+  const clean = (s) => (s||'').trim().replace(/\s+/g,' ');
+  const tokens = (s) => clean(s).split(' ').filter(Boolean);
+
+  function refreshViewer(){
+    const size = state.size;
+    const setupAlg = state.history.join(' ');
+    const appliedAlg = state.solution.slice(0, state.step).join(' ');
+    player.setAttribute('puzzle', `${size}x${size}x${size}`);
+    // cubing.js starts from the setup position, then applies the visible solution prefix.
+    player.setAttribute('experimental-setup-alg', setupAlg);
+    player.setAttribute('alg', appliedAlg);
+    player.setAttribute('timestamp', 'end');
+    $('sizeBadge').textContent = `${size}×${size}×${size}`;
+    $('statSize').textContent = `${size}×${size}`;
+    $('statMoves').textContent = state.history.length + state.step;
+    $('moveCount').textContent = `${state.history.length + state.step} bước`;
+    $('statMode').textContent = size===3 ? 'Kociemba 3×3' : 'Đảo lịch sử';
+    $('undoBtn').disabled = state.history.length===0 && state.step===0;
+  }
+  function invertMove(m){
+    if(m.endsWith('2')) return m;
+    if(m.endsWith("'")) return m.slice(0,-1);
+    return m+"'";
+  }
+  function invertAlg(arr){ return arr.slice().reverse().map(invertMove); }
+  function validTokens(arr){
+    const normal=/^(?:[URFDLB](?:2|')?|[urfdlb](?:2|')?|[URFDLB]w(?:2|')?|[2-5][URFDLB]w(?:2|')?|[MESxyz](?:2|')?)$/;
+    return arr.every(m=>normal.test(m));
+  }
+  function canKociemba(arr){ return arr.every(m=>/^[URFDLB](?:2|')?$/.test(m)); }
+  function renderButtons(){
+    const box=$('moveButtons'); box.innerHTML='';
+    const basic = state.size<=3 ? outer : [...outer,...wide];
+    basic.forEach(m=>{
+      const b=document.createElement('button'); b.textContent=m; b.title=`Thực hiện ${m}`;
+      b.addEventListener('click',()=>applyMove(m)); box.appendChild(b);
+    });
+    if(state.size>=4){
+      ['2Rw','2Uw','2Fw'].forEach(m=>{const b=document.createElement('button');b.textContent=m;b.addEventListener('click',()=>applyMove(m));box.appendChild(b);});
+    }
+  }
+  function invalidateSolution(){state.solution=[];state.step=0;$('solutionBox').classList.remove('show');}
+  function applyMove(m){
+    const alreadyApplied=state.solution.slice(0,state.step);
+    state.history=[...state.history,...alreadyApplied,m];
+    invalidateSolution();state.colorMode=false;refreshViewer();
+  }
+  function loadSequence(seq, msg='Đã nạp chuỗi vào mô hình.'){
+    if(!seq.length){setStatus('Chưa có move nào để nạp.');return;}
+    if(!validTokens(seq)){setStatus('<span style="color:#ff9eaa">Ký hiệu chưa hợp lệ.</span> Dùng ví dụ R U R\' U\' hoặc Rw Uw 2Rw cho khối lớn.');return;}
+    state.history=seq.slice();state.colorMode=false;invalidateSolution();refreshViewer();$('scrambleInput').value=seq.join(' ');setStatus(`<strong>${msg}</strong> Đã nạp ${seq.length} move.`);
+  }
+  function randomScramble(){
+    const n = ({2:11,3:22,4:40,5:60})[state.size];
+    const faces= state.size<=3 ? outer : [...outer,'Rw','Uw','Fw','Lw','Dw','Bw',...(state.size===5?['3Rw','3Uw','3Fw']:[])];
+    let last='', seq=[];
+    while(seq.length<n){
+      const f=faces[Math.floor(Math.random()*faces.length)];
+      const base=f.replace(/w$/,'').replace(/^\d/,'');
+      if(base===last) continue;
+      last=base;
+      const suffix=['',"'",'2'][Math.floor(Math.random()*3)]; seq.push(f+suffix);
+    }
+    loadSequence(seq,'Đã tạo scramble ngẫu nhiên.');
+  }
+  // Keep one worker alive so Kociemba's large search tables are built only once.
+  let solverWorker=null, solverWorkerUrl=null, solverRequestId=0;
+  const solverPending=new Map();
+  function getSolverWorker(){
+    if(solverWorker)return solverWorker;
+    const workerCode = `
+      importScripts('https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/cube.js',
+                    'https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/solve.js');
+      let solverReady=false;
+      self.onmessage = (event) => {
+        const {id,input,isFacelets}=event.data;
+        try {
+          if(!solverReady){ Cube.initSolver(); solverReady=true; }
+          const cube=isFacelets ? Cube.fromString(input) : new Cube();
+          if(!isFacelets) cube.move(input);
+          self.postMessage({id,ok:true,solution:cube.solve(22)});
+        } catch(e) {
+          self.postMessage({id,ok:false,error:String(e && e.message || e)});
+        }
+      };
+    `;
+    solverWorkerUrl=URL.createObjectURL(new Blob([workerCode],{type:'text/javascript'}));
+    solverWorker=new Worker(solverWorkerUrl);
+    solverWorker.onmessage=(event)=>{
+      const item=solverPending.get(event.data.id);if(!item)return;
+      solverPending.delete(event.data.id);
+      event.data.ok?item.resolve(event.data.solution):item.reject(new Error(event.data.error));
+    };
+    solverWorker.onerror=()=>{
+      const err=new Error('Không khởi chạy được bộ giải nền. Hãy mở trang bằng Chrome và bật Internet.');
+      for(const item of solverPending.values())item.reject(err);
+      solverPending.clear();
+      solverWorker?.terminate();solverWorker=null;
+      if(solverWorkerUrl){URL.revokeObjectURL(solverWorkerUrl);solverWorkerUrl=null;}
+    };
+    return solverWorker;
+  }
+  function solve3x3InWorker(input,isFacelets){
+    return new Promise((resolve,reject)=>{
+      try{
+        const worker=getSolverWorker(),id=++solverRequestId;
+        solverPending.set(id,{resolve,reject});
+        worker.postMessage({id,input,isFacelets});
+      }catch(e){reject(e);}
+    });
+  }
+  window.addEventListener('beforeunload',()=>{
+    solverWorker?.terminate();
+    if(solverWorkerUrl)URL.revokeObjectURL(solverWorkerUrl);
+  });
+
+  async function solveCurrent(){
+    if(!state.colorMode && state.step>0){
+      state.history=[...state.history,...state.solution.slice(0,state.step)];
+      state.solution=[];state.step=0;refreshViewer();
+    }
+    if(!state.history.length && !state.colorMode){setStatus('Khối đang ở trạng thái solved. Hãy xáo trộn hoặc nhập màu trước.');return;}
+    $('solveBtn').disabled=true;setStatus('Đang chuẩn bị trạng thái…');await sleep(25);
+    const fromColors=state.colorMode;
+    let solution=[],method='';
+    try{
+      const facelets=fromColors?colorFacelets():null;
+      if(state.size===3 && (fromColors || canKociemba(state.history))){
+        if(!window.Worker)throw new Error('Trình duyệt chưa hỗ trợ Web Worker. Hãy dùng Chrome mới nhất.');
+        setStatus('Đang tính bằng Kociemba trong nền. Lần đầu cần dựng bảng tìm kiếm; các lần sau sẽ nhanh hơn.');
+        const text=await solve3x3InWorker(fromColors?facelets:state.history.join(' '),fromColors);
+        solution=tokens(text);
+        method=fromColors?'Kociemba · trạng thái nhập màu':'Kociemba · 3×3';
+        // Convert the entered facelet state into a reproducible setup algorithm for the 3D player.
+        if(fromColors){
+          state.history=invertAlg(solution);
+          state.colorMode=false;
+          $('scrambleInput').value=state.history.join(' ');
+        }
+      }else{
+        solution=invertAlg(state.history);
+        method=state.size===2?'Đảo lịch sử · 2×2':`Đảo lịch sử · ${state.size}×${state.size}`;
+      }
+      if(!solution.length){
+        state.solution=[];state.step=0;$('solutionBox').classList.remove('show');refreshViewer();
+        setStatus('<strong>Khối đã ở trạng thái solved.</strong> Không cần xoay thêm.');return;
+      }
+      state.solution=solution;state.step=0;
+      $('solutionMoves').textContent=solution.join(' ');
+      $('solutionMeta').textContent=`${solution.length} move · ${method}`;
+      $('stepCounter').textContent=`0 / ${solution.length}`;
+      $('solutionBox').classList.add('show');
+      $('prevStep').disabled=true;$('nextStep').disabled=false;$('applyAll').disabled=false;
+      refreshViewer();
+      setStatus(`<strong>Đã tìm thấy lời giải.</strong> ${method}. Mô hình 3D hiển thị trạng thái ban đầu; dùng “Bước tiếp” để chạy từng move.`);
+    }catch(err){
+      console.error(err);
+      if(fromColors){setStatus(`<span style="color:#ff9eaa">Không giải được trạng thái màu: ${String(err.message||err)}</span>`);return;}
+      solution=invertAlg(state.history);
+      if(!solution.length){setStatus('Khối đã ở trạng thái solved.');return;}
+      state.solution=solution;state.step=0;
+      $('solutionMoves').textContent=solution.join(' ');
+      $('solutionMeta').textContent=`${solution.length} move · đảo lịch sử`;
+      $('stepCounter').textContent=`0 / ${solution.length}`;
+      $('solutionBox').classList.add('show');
+      $('prevStep').disabled=true;$('nextStep').disabled=false;$('applyAll').disabled=false;
+      refreshViewer();
+      setStatus('<span style="color:#ffbd6b">Kociemba không tải được.</span> Đang dùng chuỗi đảo ngược; cách này chỉ đúng vì trạng thái được dựng từ lịch sử move trong ứng dụng.');
+    }finally{$('solveBtn').disabled=false;}
+  }
+
+  function nextStep(){
+    if(state.step>=state.solution.length)return;
+    state.step++;refreshViewer();
+    $('stepCounter').textContent=`${state.step} / ${state.solution.length}`;
+    $('prevStep').disabled=state.step===0;$('nextStep').disabled=state.step===state.solution.length;
+    if(state.step===state.solution.length)setStatus('<strong>Hoàn thành!</strong> Đã chạy hết lời giải.');
+  }
+  function prevStep(){
+    if(state.step<=0)return;
+    state.step--;refreshViewer();
+    $('stepCounter').textContent=`${state.step} / ${state.solution.length}`;
+    $('prevStep').disabled=state.step===0;$('nextStep').disabled=false;
+  }
+
+  // Manual sticker-color entry. Facelet order for the 3x3 solver is U R F D L B.
+  const colorDefs=[['W','#f5f7fb','Trắng'],['R','#e94343','Đỏ'],['G','#25b66a','Xanh lá'],['Y','#ffd43b','Vàng'],['O','#ff922b','Cam'],['B','#2878e5','Xanh dương']];
+  const faceOrder=['U','R','F','D','L','B'];
+  function initColors(){
+    const n=state.size, total=n*n;
+    const solvedColors={U:'W',R:'R',F:'G',D:'Y',L:'O',B:'B'};faceOrder.forEach(face=>{state.colors[face]=Array(total).fill(solvedColors[face]);});
+    state.colorMode=false;renderColorEditor();
+  }
+  function renderColorEditor(){
+    const n=state.size; $('colorPalette').innerHTML='';
+    colorDefs.forEach(([key,color,label])=>{const b=document.createElement('button');b.className='swatch'+(state.selectedColor===key?' selected':'');b.style.background=color;b.title=label;b.setAttribute('aria-label',label);b.addEventListener('click',()=>{state.selectedColor=key;renderColorEditor();});$('colorPalette').appendChild(b);});
+    const faces=$('colorFaces');faces.innerHTML='';faces.style.gridTemplateColumns=n>=4?'1fr':'repeat(2,minmax(0,1fr))';
+    faceOrder.forEach(face=>{const card=document.createElement('div');card.className='face-editor';const h=document.createElement('h4');h.textContent=({U:'U · Trên',R:'R · Phải',F:'F · Trước',D:'D · Dưới',L:'L · Trái',B:'B · Sau'})[face];card.appendChild(h);const grid=document.createElement('div');grid.className='stickers';grid.style.setProperty('--n',n);
+      state.colors[face].forEach((key,i)=>{const b=document.createElement('button');b.className='sticker';b.style.background=colorDefs.find(x=>x[0]===key)?.[1]||'#777';b.title=`${face} ô ${i+1}: ${key}`;b.addEventListener('click',()=>{state.colors[face][i]=state.selectedColor;state.colorMode=true;renderColorEditor();});grid.appendChild(b);});card.appendChild(grid);faces.appendChild(card);});
+    $('colorHint').textContent=n===3?'Tô đủ 54 ô theo khối thật. Mỗi màu phải xuất hiện đúng 9 lần; tâm xác định tên mặt.':'Bạn có thể nhập màu cho cả 6 mặt. Lưu ý: bộ giải trạng thái màu hiện chỉ được bật cho 3×3.';
+  }
+  function colorFacelets(){
+    const n=state.size, counts={};const all=faceOrder.flatMap(f=>state.colors[f]);all.forEach(c=>counts[c]=(counts[c]||0)+1);
+    const bad=colorDefs.filter(([k])=>counts[k]!==n*n).map(([k,l])=>`${l}: ${counts[k]||0}`);
+    if(bad.length)throw new Error(`Mỗi màu cần đúng ${n*n} ô. Hiện tại: ${bad.join(', ')}.`);
+    if(n!==3)throw new Error(`Đã nhận màu ${n}×${n}, nhưng bộ giải trạng thái màu cho cỡ này chưa được tích hợp. 3×3 hiện có thể giải trực tiếp từ màu.`);
+    const centers={};faceOrder.forEach(f=>{centers[state.colors[f][4]]=f;});
+    if(Object.keys(centers).length!==6)throw new Error('Các ô tâm phải có đủ 6 màu khác nhau.');
+    return faceOrder.map(f=>state.colors[f].map(c=>centers[c]||'?').join('')).join('');
+  }
+  $('resetColors').addEventListener('click',initColors);
+  $('useColors').addEventListener('click',()=>{try{colorFacelets();$('scrambleInput').value='';state.history=[];state.colorMode=true;invalidateSolution();setStatus('<strong>Màu hợp lệ.</strong> Đang giải và dựng lại trạng thái trên mô hình 3D…');solveCurrent();}catch(e){setStatus(`<span style="color:#ff9eaa">${e.message}</span>`);}});
+
+  $('sizeSelect').addEventListener('change',e=>{state.size=Number(e.target.value);state.history=[];state.colorMode=false;initColors();invalidateSolution();renderButtons();refreshViewer();setStatus('Đã đổi kích thước. Khối mới trở về trạng thái solved.');});
+  $('scrambleBtn').addEventListener('click',randomScramble);
+  $('solveBtn').addEventListener('click',solveCurrent);
+  $('loadScrambleBtn').addEventListener('click',()=>loadSequence(tokens($('scrambleInput').value),'Đã nạp scramble.'));
+  $('clearInputBtn').addEventListener('click',()=>$('scrambleInput').value='');
+  $('undoBtn').addEventListener('click',()=>{const current=[...state.history,...state.solution.slice(0,state.step)];if(!current.length)return;current.pop();state.history=current;state.colorMode=false;invalidateSolution();refreshViewer();});
+  $('resetBtn').addEventListener('click',()=>{state.history=[];state.colorMode=false;invalidateSolution();refreshViewer();setStatus('Đã đưa khối về trạng thái solved.');});
+  $('copyStateBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText([...state.history,...state.solution.slice(0,state.step)].join(' '));setStatus('<strong>Đã sao chép</strong> chuỗi move hiện tại.');}catch(e){setStatus('Trình duyệt không cho phép sao chép tự động.');}});
+  $('nextStep').addEventListener('click',nextStep);$('prevStep').addEventListener('click',prevStep);
+  $('applyAll').addEventListener('click',()=>{state.step=state.solution.length;refreshViewer();$('stepCounter').textContent=`${state.step} / ${state.solution.length}`;$('prevStep').disabled=state.step===0;$('nextStep').disabled=true;setStatus('<strong>Hoàn thành!</strong> Đã chạy hết lời giải.');});
+
+  // CFOP case library — one card and a dedicated lesson for every case.
+  const learnedKey='rubikLabLearned';
+  const stageNames={f2l:'F2L · FIRST TWO LAYERS',oll:'OLL · ORIENTATION LAST LAYER',pll:'PLL · PERMUTATION LAST LAYER'};
+  const dataUrls={
+    f2l:'https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-f2l.json',
+    oll:'https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-oll.json',
+    pll:'https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/data/cfop-pll.json'
+  };
+  let activeCase=null, catalogLoadPromise=null;
+  function persistLearned(){try{localStorage.setItem(learnedKey,JSON.stringify(state.learned));}catch(e){}}
+  function caseKey(c){return `${state.cfop}:${c.id||c.wca_id||c.name||c.notation}`;}
+  function imageUrl(path){
+    if(!path)return '';
+    if(/^https?:\/\//i.test(path))return path;
+    return 'https://raw.githubusercontent.com/andyjudson/cfop/main/cfop-app/public/'+path.replace(/^\.\//,'');
+  }
+  function stageIntro(stage){
+    if(stage==='f2l')return {hold:'Giữ Cross ở mặt D (đáy). Đưa khe cần lắp về phía trước-phải; xem góc và cạnh mục tiêu cùng lúc.',recognize:'Tìm góc có 3 màu và cạnh có 2 màu chia sẻ đúng hai màu với góc đó. Quan sát chúng đang tách rời, đã ghép hay bị kẹt trong khe.',execute:'Tạo cặp góc-cạnh ở tầng U, căn cặp với khe đúng màu rồi chèn vào. Tránh phá Cross và các cặp F2L đã hoàn thành.',check:'Khe tương ứng phải có đủ góc + cạnh đúng màu; hai tầng đầu vẫn hoàn chỉnh.'};
+    if(stage==='oll')return {hold:'Giữ Cross và F2L đã hoàn thành ở dưới; mặt vàng ở trên (U). Xoay U để đặt hình khớp hướng với ảnh case.',recognize:'Chỉ nhìn hướng sticker vàng trên mặt U và các cạnh/góc xung quanh. Tên nhóm và hình minh họa giúp phân biệt case; đừng chỉ nhìn một sticker.',execute:'Giữ đúng hướng cầm như ảnh, đọc công thức từ trái sang phải. Không tự xoay cả khối giữa chừng trừ khi công thức có x/y/z.',check:'Sau OLL, cả 9 sticker mặt U đều vàng. Màu cạnh bên có thể chưa thẳng hàng — đó là việc của PLL.'};
+    return {hold:'Giữ mặt vàng ở U và F2L hoàn chỉnh. Xoay U (AUF) để căn hình case với ảnh; chọn mặt trước đúng như hướng dẫn.',recognize:'Nhìn màu bên hông của tầng trên. Phân biệt cạnh đã đúng, góc đã đúng, cặp đèn pha (headlights), thanh màu (bar) hoặc các hoán vị chéo.',execute:'Giữ nguyên hướng khối, thực hiện PLL theo công thức. Các move M hoặc x/y là lớp giữa hoặc xoay cả khối — đọc đúng ký hiệu.',check:'Bốn mặt bên phải đồng màu theo từng mặt. Nếu mọi mảnh đã đúng nhưng tầng trên lệch một bước, dùng U/U’/U2 để căn cuối.'};
+  }
+  function plainMove(move){
+    const layerPrefix=move.match(/^[2-5]/)?.[0]||'';
+    const isWide=/w/.test(move)||/^[urfdlb]/.test(move);
+    const base=move.replace(/^[2-5]/,'').replace(/w$/,'').replace(/[2']$/,'');
+    const suffix=move.endsWith('2')?'180°':move.endsWith("'")?'ngược chiều':'thuận chiều';
+    const map={U:'mặt trên',D:'mặt dưới',R:'mặt phải',L:'mặt trái',F:'mặt trước',B:'mặt sau',M:'lớp giữa trái-phải',E:'lớp giữa trên-dưới',S:'lớp giữa trước-sau',x:'xoay cả khối quanh trục phải',y:'xoay cả khối quanh trục trên',z:'xoay cả khối quanh trục trước',u:'hai lớp trên',d:'hai lớp dưới',r:'hai lớp phải',l:'hai lớp trái',f:'hai lớp trước',b:'hai lớp sau'};
+    let label=map[base]||map[base.toLowerCase()]||`lớp ${base}`;
+    if(isWide && /^[URFDLB]$/.test(base))label=`2 lớp ${label}`;
+    if(layerPrefix)label=`${layerPrefix} lớp ${label.replace(/^2 lớp /,'')}`;
+    return move.endsWith('2')?`${label} xoay 180°`:`${label} xoay ${suffix}`;
+  }
+  function caseSpecificHint(c,stage){
+    const group=String(c.group||'').toLowerCase();
+    if(stage==='f2l'){
+      if(group.includes('easy'))return 'Case này thuộc nhóm Easy Inserts: quan sát xem cặp góc-cạnh đã gần đúng vị trí chưa. Căn cặp với khe cùng màu rồi chèn, giữ nguyên Cross.';
+      if(group.includes('disconnected'))return 'Nhóm Disconnected Pairs: góc và cạnh đang tách nhau. Đưa cả hai lên tầng U, ghép đúng màu trước rồi mới chèn vào khe.';
+      if(group.includes('corner in slot'))return 'Nhóm Corner in Slot: góc mục tiêu đang nằm trong khe. Tạm lấy góc ra bằng thao tác mở khe, ghép với cạnh rồi lắp lại.';
+      if(group.includes('edge in slot'))return 'Nhóm Edge in Slot: cạnh mục tiêu đang bị kẹt trong khe. Đưa cạnh lên U một cách có kiểm soát, ghép cặp rồi chèn lại.';
+      if(group.includes('connected'))return 'Nhóm Connected Pairs: góc và cạnh đã được ghép thành cặp. Căn mặt bên của cặp với tâm cùng màu rồi đưa cả cặp vào khe.';
+      if(group.includes('pair in slot'))return 'Nhóm Pair in Slot: nhận ra cặp mục tiêu đang nằm trong hoặc sát khe. Mở khe vừa đủ để định hướng lại, sau đó chèn cặp mà không phá các khe đã giải.';
+    }
+    if(stage==='oll'){
+      if(group.includes('cross solved'))return 'Nhóm Cross Solved: dấu cộng vàng trên U đã có. Case này tập trung định hướng 4 góc còn lại; đối chiếu hình vàng trên U với ảnh.';
+      if(group.includes('small'))return 'Nhóm Small Patterns: tìm cụm sticker vàng nhỏ trên mặt U (chữ P, L, T hoặc hình tương tự). Giữ nguyên hướng cầm trước khi đọc công thức.';
+      if(group.includes('block')||group.includes('edge'))return 'Nhóm Block & Edge Setup: quan sát các khối vàng liền nhau và hướng của các cạnh. So cả hình trên U lẫn hai mặt bên theo ảnh case.';
+      if(group.includes('fish'))return 'Nhóm Fish Shape: nhận dạng hình “con cá” trên mặt U và đặt đầu cá đúng hướng như ảnh trước khi thực hiện.';
+    }
+    if(stage==='pll'){
+      if(group.includes('edges only'))return 'Edges Only: các góc đã đúng vị trí; chỉ còn hoán vị cạnh. Tìm thanh màu hoặc cạnh đã khớp để căn mặt trước.';
+      if(group.includes('corners only'))return 'Corners Only: các cạnh đã đúng; chỉ còn đổi vị trí góc. So các màu ở bốn góc tầng trên với ảnh minh họa.';
+      if(group.includes('adjacent'))return 'Adjacent Swap: có cặp mảnh đổi chỗ cạnh nhau. Tìm mặt bên có thanh màu hoặc cặp đèn pha để xác định hướng cầm.';
+      if(group.includes('diagonal'))return 'Diagonal Swap: các mảnh đổi chỗ theo đường chéo. So màu của các mặt bên đối diện và đặt đúng hướng theo hình.';
+    }
+    return `Đối chiếu hình minh họa của case ${c.name||c.id||''}. Chú ý vị trí và hướng sticker trên U cùng màu các mặt bên, sau đó mới bắt đầu công thức.`;
+  }
+  function expandAlgorithm(alg){
+    const source=String(alg||'').replace(/\s+/g,' ').trim();
+    const re=/\(|\)|(?:[2-5])?[URFDLBMESxyzurfdlb](?:w)?(?:2|')?|[3-9]/g;
+    const ts=source.match(re)||[];let i=0;
+    function seq(stop=false){
+      const out=[];
+      while(i<ts.length && ts[i]!==')'){
+        if(ts[i]==='('){i++;const group=seq(true);if(ts[i]===')')i++;let repeat=1;if(i<ts.length&&/^[3-9]$/.test(ts[i]))repeat=Number(ts[i++]);for(let n=0;n<repeat;n++)out.push(...group);}
+        else out.push(ts[i++]);
+      }
+      return out;
+    }
+    return seq();
+  }
+  function openCase(c,stage=state.cfop){
+    activeCase={...c,_stage:stage};
+    const title=c.name||c.wca_id||String(c.id||'').toUpperCase();
+    $('caseDetailEyebrow').textContent=stageNames[stage]||'CFOP CASE GUIDE';
+    $('caseDetailTitle').textContent=title;
+    $('caseDetailMeta').innerHTML='';
+    const meta=[c.id,c.group,c.wca_id?`WCA ${c.wca_id}`:'',c.prob?`Tần suất ${c.prob}`:''].filter(Boolean);
+    meta.forEach(x=>{const span=document.createElement('span');span.className='case-group-tag';span.textContent=x;$('caseDetailMeta').appendChild(span);});
+    const info=stageIntro(stage),img=imageUrl(c.image),alg=c.notation||'Chưa có công thức';
+    const body=$('caseDetailBody');body.innerHTML='';
+    const grid=document.createElement('div');grid.className='case-detail-grid';
+    const art=document.createElement('div');art.className='case-detail-image';
+    if(img){const im=document.createElement('img');im.src=img;im.alt=`Hình nhận dạng ${title}`;im.loading='lazy';im.onerror=()=>{im.remove();art.textContent='Không tải được hình minh họa. Kiểm tra Internet.';};art.appendChild(im);}else art.textContent='Chưa có ảnh cho case này.';
+    const instruct=document.createElement('div');instruct.className='case-instructions';
+    instruct.innerHTML=`<h3>Nhận dạng & cách giữ khối</h3><p><b>1. Giữ khối:</b> ${info.hold}</p><p><b>2. Nhận dạng:</b> ${caseSpecificHint(c,stage)} ${info.recognize}</p><p><b>3. Thực hiện:</b> ${info.execute}</p><p><b>4. Kiểm tra:</b> ${info.check}</p>`;
+    grid.append(art,instruct);body.appendChild(grid);
+    const formulaTitle=document.createElement('div');formulaTitle.className='eyebrow';formulaTitle.style.marginTop='14px';formulaTitle.textContent='CÔNG THỨC CHÍNH';body.appendChild(formulaTitle);
+    const formula=document.createElement('div');formula.className='case-formula';formula.textContent=alg;body.appendChild(formula);
+    const moves=expandAlgorithm(alg);const guide=document.createElement('div');guide.className='move-guide';
+    const h=document.createElement('h3');h.textContent=`Từng nước xoay · ${moves.length} move`;guide.appendChild(h);
+    const list=document.createElement('div');list.className='move-steps';
+    moves.forEach((m,n)=>{const item=document.createElement('div');item.className='move-step';const b=document.createElement('b');b.textContent=m;const span=document.createElement('span');span.textContent=plainMove(m);item.append(b,span);list.appendChild(item);});
+    guide.appendChild(list);body.appendChild(guide);
+    if(c.notation_alternative){const alt=document.createElement('div');alt.className='case-alt';alt.innerHTML='<b>Công thức thay thế:</b> ';alt.append(document.createTextNode(c.notation_alternative));body.appendChild(alt);}
+    if(c.setup){const setup=document.createElement('div');setup.className='case-alt';setup.innerHTML='<b>Hướng đặt case trong thư viện:</b> ';setup.append(document.createTextNode(c.setup));body.appendChild(setup);}
+    const actions=document.createElement('div');actions.className='case-detail-actions';
+    const preview=document.createElement('button');preview.className='primary';preview.textContent='▶ Nạp công thức vào mô hình 3D';preview.addEventListener('click',()=>{const seq=expandAlgorithm(alg);if(seq.length){if(state.size!==3){$('sizeSelect').value='3';$('sizeSelect').dispatchEvent(new Event('change'));}$('caseDetailBackdrop').classList.remove('open');$('caseDetailBackdrop').setAttribute('aria-hidden','true');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='solver'));document.querySelectorAll('.tabpage').forEach(x=>x.classList.toggle('hidden',x.id!=='solver'));loadSequence(seq,`Đang xem công thức ${title}.`);window.scrollTo({top:0,behavior:'smooth'});}});
+    const practice=document.createElement('button');practice.className='ghost';practice.textContent='🎯 Luyện case này';practice.addEventListener('click',()=>{closeCase();$('practicePanel').classList.remove('hidden');$('practiceStage').value=stage;state.cfop=stage;document.querySelectorAll('[data-cfop]').forEach(b=>b.classList.toggle('active',b.dataset.cfop===stage));$('crossPanel').classList.toggle('hidden',stage!=='cross');$('catalogPanel').classList.toggle('hidden',stage==='cross');preparePracticeCard(stage,c);$('practicePanel').scrollIntoView({behavior:'smooth',block:'start'});});
+    const learned=document.createElement('button');const k=`${stage}:${c.id||c.wca_id||c.name||c.notation}`;const done=!!state.learned[k];learned.className=done?'good':'ghost';learned.textContent=done?'✓ Đã thuộc':'☆ Đánh dấu đã thuộc';learned.addEventListener('click',()=>{state.learned[k]=!state.learned[k];persistLearned();learned.textContent=state.learned[k]?'✓ Đã thuộc':'☆ Đánh dấu đã thuộc';learned.className=state.learned[k]?'good':'ghost';renderCatalog();});
+    actions.append(preview,practice,learned);body.appendChild(actions);
+    $('caseDetailBackdrop').classList.add('open');$('caseDetailBackdrop').setAttribute('aria-hidden','false');$('closeCaseDetail').focus();
+  }
+  function closeCase(){ $('caseDetailBackdrop').classList.remove('open');$('caseDetailBackdrop').setAttribute('aria-hidden','true');activeCase=null; }
+  $('closeCaseDetail').addEventListener('click',closeCase);
+  $('caseDetailBackdrop').addEventListener('click',e=>{if(e.target===$('caseDetailBackdrop'))closeCase();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('caseDetailBackdrop').classList.contains('open'))closeCase();});
+
+  document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));
+    document.querySelectorAll('.tabpage').forEach(x=>x.classList.toggle('hidden',x.id!==btn.dataset.tab));
+    if(btn.dataset.tab==='cfop'&&!state.catalogLoaded)loadCatalogs();
+  }));
+  document.querySelectorAll('[data-cfop]').forEach(btn=>btn.addEventListener('click',()=>{
+    state.cfop=btn.dataset.cfop;document.querySelectorAll('[data-cfop]').forEach(b=>b.classList.toggle('active',b===btn));
+    if($('practiceStage'))$('practiceStage').value=state.cfop;
+    if(typeof updatePracticeStats==='function')updatePracticeStats();
+    $('crossPanel').classList.toggle('hidden',state.cfop!=='cross');$('catalogPanel').classList.toggle('hidden',state.cfop==='cross');
+    $('caseSearch').value='';$('caseGroup').innerHTML='<option value="">Tất cả nhóm</option>';$('caseProgress').value='all';
+    if(state.cfop!=='cross'&&!state.catalogLoaded)loadCatalogs();else renderCatalog();
+  }));
+  $('caseSearch').addEventListener('input',renderCatalog);
+  $('caseGroup').addEventListener('change',renderCatalog);
+  $('caseProgress').addEventListener('change',renderCatalog);
+  async function loadCatalogs(){
+    if(state.catalogLoaded)return true;
+    if(catalogLoadPromise)return catalogLoadPromise;
+    catalogLoadPromise=(async()=>{
+      $('catalogInfo').textContent='Đang tải thư viện case…';
+      $('caseGrid').innerHTML='<div class="case-loading">Đang tải hình và công thức. Cần Internet ở lần đầu.</div>';
+      const entries=await Promise.all(Object.entries(dataUrls).map(async([key,url])=>{
+        try{
+          const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);
+          const data=await r.json();return [key,Array.isArray(data)?data:[]];
+        }catch(e){console.warn('CFOP data load failed:',key,e);return [key,[]];}
+      }));
+      entries.forEach(([k,v])=>{if(v.length||!state.catalog[k].length)state.catalog[k]=v;});
+      const expected={f2l:41,oll:57,pll:21};
+      const counts={f2l:state.catalog.f2l.length,oll:state.catalog.oll.length,pll:state.catalog.pll.length};
+      const total=counts.f2l+counts.oll+counts.pll;
+      state.catalogLoaded=Object.keys(expected).every(k=>counts[k]===expected[k]);
+      if(!total){
+        $('catalogInfo').textContent='Chưa tải được thư viện case. Kiểm tra mạng rồi bấm thử lại.';
+        $('caseGrid').innerHTML='<div class="case-loading">Không tải được dữ liệu. Hãy kiểm tra Internet rồi chuyển sang mục khác và mở lại Học CFOP để thử lại.</div>';
+        return false;
+      }
+      const summary=`F2L ${counts.f2l}/41 · OLL ${counts.oll}/57 · PLL ${counts.pll}/21`;
+      $('catalogInfo').textContent=state.catalogLoaded?`Đã tải đủ 119 case · ${summary}`:`Đã tải một phần · ${summary}. Có thể chuyển tab để thử tải lại.`;
+      renderCatalog();
+      return state.catalogLoaded;
+    })();
+    try{return await catalogLoadPromise;}finally{catalogLoadPromise=null;}
+  }
+
+  function renderCatalog(){
+    if(state.cfop==='cross')return;
+    const data=state.catalog[state.cfop]||[],q=($('caseSearch').value||'').toLowerCase().trim(),group=$('caseGroup').value,progress=$('caseProgress').value;
+    const groups=[...new Set(data.map(c=>c.group).filter(Boolean))].sort();
+    const select=$('caseGroup'),old=select.value;
+    const currentGroups=Array.from(select.options).slice(1).map(o=>o.value);
+    if(currentGroups.join('\u0000')!==groups.join('\u0000')){select.innerHTML='<option value="">Tất cả nhóm</option>';groups.forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;select.appendChild(o);});if(groups.includes(old))select.value=old;}
+    const filtered=data.filter(c=>{
+      const key=`${state.cfop}:${c.id||c.wca_id||c.name||c.notation}`;
+      const hay=`${c.id||''} ${c.name||''} ${c.group||''} ${c.notation||''} ${c.wca_id||''} ${c.notation_alternative||''}`.toLowerCase();
+      return (!q||hay.includes(q))&&(!group||c.group===group)&&(progress==='all'||(progress==='done'?!!state.learned[key]:!state.learned[key]));
+    });
+    const learnedCount=data.filter(c=>state.learned[`${state.cfop}:${c.id||c.wca_id||c.name||c.notation}`]).length;
+    $('catalogCount').textContent=`${filtered.length} / ${data.length} case`;
+    if(!data.length){$('caseGrid').innerHTML='<div class="case-loading">Dữ liệu chưa sẵn sàng hoặc không tải được. Cần Internet.</div>';return;}
+    if(!filtered.length){$('caseGrid').innerHTML='<div class="case-loading">Không có case phù hợp bộ lọc này.</div>';return;}
+    const grid=$('caseGrid');grid.innerHTML='';
+    filtered.forEach((c,i)=>{
+      const key=`${state.cfop}:${c.id||c.wca_id||c.name||c.notation}`,done=!!state.learned[key];
+      const title=c.name||c.wca_id||String(c.id||`${state.cfop.toUpperCase()} ${i+1}`).toUpperCase();
+      const card=document.createElement('article');card.className='case-card';
+      const art=document.createElement('div');art.className='case-art';
+      const img=document.createElement('img');img.loading='lazy';img.alt=`Minh họa ${title}`;img.src=imageUrl(c.image);img.onerror=()=>{img.style.display='none';const fallback=document.createElement('div');fallback.className='tiny muted';fallback.textContent='Ảnh case không tải được';art.appendChild(fallback);};art.appendChild(img);
+      const idx=document.createElement('span');idx.className='case-index';idx.textContent=c.wca_id?`WCA ${c.wca_id}`:String(c.id||'CASE').toUpperCase();art.appendChild(idx);
+      if(done){const mark=document.createElement('span');mark.className='case-learned';mark.textContent='✓ Đã thuộc';art.appendChild(mark);}
+      const content=document.createElement('div');content.className='case-content';
+      const meta=document.createElement('div');meta.className='case-meta';
+      const groupTag=document.createElement('span');groupTag.className='case-group-tag';groupTag.textContent=c.group||state.cfop.toUpperCase();meta.appendChild(groupTag);
+      if(c.prob){const prob=document.createElement('span');prob.className='case-id-tag';prob.textContent=c.prob;meta.appendChild(prob);}
+      const h=document.createElement('h3');h.textContent=title;
+      const alg=document.createElement('div');alg.className='case-alg-preview';alg.textContent=c.notation||'Chưa có công thức';
+      const actions=document.createElement('div');actions.className='case-card-actions';
+      const learn=document.createElement('button');learn.className='primary';learn.textContent='Học case →';learn.addEventListener('click',()=>openCase(c,state.cfop));
+      const mark=document.createElement('button');mark.className='learn-button '+(done?'done':'');mark.textContent=done?'✓ Đã thuộc':'☆ Đánh dấu';mark.addEventListener('click',()=>{state.learned[key]=!state.learned[key];persistLearned();renderCatalog();});
+      actions.append(learn,mark);content.append(meta,h,alg,actions);card.append(art,content);grid.appendChild(card);
+    });
+    $('catalogInfo').textContent=`${data.length} case · ${learnedCount} đã thuộc · ${data.length-learnedCount} cần ôn`;
+  }
+
+  // v1.6 — spaced CFOP practice. Ratings are self-assessed; Cross is a timed planning drill.
+  const practiceStoreKey='rubikLabPracticeV1';
+  let practiceStats={};
+  try{practiceStats=JSON.parse(localStorage.getItem(practiceStoreKey)||'{}')||{};}catch(e){practiceStats={};}
+  let practiceCurrent=null, practiceClockSeconds=0, practiceClockTimer=null, practiceClockRunning=false, practiceRevealed=false, practiceHintShown=false;
+  const practiceStageNames={cross:'Cross',f2l:'F2L',oll:'OLL',pll:'PLL'};
+  function persistPractice(){try{localStorage.setItem(practiceStoreKey,JSON.stringify(practiceStats));}catch(e){}}
+  function formatClock(sec){return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;}
+  function updatePracticeStats(){
+    const rows=Object.values(practiceStats),total=rows.reduce((a,x)=>a+(x.attempts||0),0),again=rows.reduce((a,x)=>a+(x.again||0),0),mastered=rows.filter(x=>(x.good||0)+(x.easy||0)>=3 && (x.again||0)===0).length;
+    $('practiceTotal').textContent=`${total} lượt luyện`;$('practiceAgain').textContent=`${again} cần ôn`;$('practiceMastered').textContent=`${mastered} đã vững`;$('practiceStageLabel').textContent=practiceStageNames[$('practiceStage').value]||'CFOP';
+  }
+  function setPracticeClock(seconds=0){practiceClockSeconds=seconds;$('practiceClock').textContent=formatClock(seconds);}
+  function stopPracticeClock(){if(practiceClockTimer){clearInterval(practiceClockTimer);practiceClockTimer=null;}practiceClockRunning=false;$('practiceClockToggle').textContent='▶ Bắt đầu giờ';}
+  function resetPracticeClock(){stopPracticeClock();setPracticeClock(0);$('practiceClockHint').textContent='Bấm bắt đầu khi sẵn sàng.';}
+  $('practiceClockToggle').addEventListener('click',()=>{
+    if(practiceClockRunning){stopPracticeClock();$('practiceClockHint').textContent='Đã tạm dừng.';return;}
+    practiceClockRunning=true;$('practiceClockToggle').textContent='Ⅱ Tạm dừng';$('practiceClockHint').textContent='Đang tính thời gian…';
+    practiceClockTimer=setInterval(()=>{practiceClockSeconds++;$('practiceClock').textContent=formatClock(practiceClockSeconds);},1000);
+  });
+  $('practiceResetClockBtn').addEventListener('click',resetPracticeClock);
+  function showPracticeHint(){
+    if(!practiceCurrent)return;practiceHintShown=true;
+    $('practiceFeedback').textContent=practiceCurrent.stage==='cross'
+      ?'Gợi ý: xác định vị trí và hướng của cả bốn cạnh trắng; tìm cạnh đã ở đáy trước, rồi lập đường đi cho các cạnh còn lại mà không phá cạnh đã đúng.'
+      :caseSpecificHint(practiceCurrent.case,practiceCurrent.stage)+' '+stageIntro(practiceCurrent.stage).hold;
+  }
+  function revealPracticeAnswer(){
+    if(!practiceCurrent)return;practiceRevealed=true;
+    const answer=$('practiceAnswer');answer.classList.add('visible');
+    if(practiceCurrent.stage==='cross'){
+      answer.textContent='Cross không có một công thức cố định. Đáp án đạt yêu cầu khi 4 cạnh trắng tạo dấu cộng ở mặt D VÀ màu bên của mỗi cạnh trùng tâm mặt tương ứng. Thử tìm lời giải ngắn, hạn chế xoay cả khối.';
+    }else{
+      const c=practiceCurrent.case;answer.textContent=`Công thức: ${c.notation||'Chưa có công thức trong dữ liệu'}${c.notation_alternative?`\nThay thế: ${c.notation_alternative}`:''}`;
+    }
+    $('practiceFeedback').textContent='Đã mở đáp án. Hãy tự đánh giá thật: bạn có nhớ được trước khi xem không?';
+    document.querySelectorAll('#practiceRatings button').forEach(b=>b.disabled=false);
+  }
+  function makeCrossScramble(){
+    const faces=['U','R','F','D','L','B'],suffix=['',"'",'2'];let seq=[],last='';
+    while(seq.length<20){const f=faces[Math.floor(Math.random()*faces.length)];if(f===last)continue;last=f;seq.push(f+suffix[Math.floor(Math.random()*suffix.length)]);}
+    return seq.join(' ');
+  }
+  function preparePracticeCard(stage,item){
+    practiceCurrent={stage,...(item?{case:item}:{})};practiceRevealed=false;practiceHintShown=false;resetPracticeClock();$('practiceAnswer').classList.remove('visible');$('practiceAnswer').textContent='';
+    document.querySelectorAll('#practiceRatings button').forEach(b=>b.disabled=true);
+    $('practiceHintBtn').disabled=false;$('practiceAnswerBtn').disabled=false;$('practiceNextBtn').disabled=false;
+    const art=$('practiceCard').querySelector('.practice-art');const info=$('practiceCard').querySelector('.practice-info');art.innerHTML='';info.innerHTML='';
+    if(stage==='cross'){
+      const icon=document.createElement('div');icon.className='practice-cross-art';icon.textContent='✣';art.appendChild(icon);
+      const eyebrow=document.createElement('div');eyebrow.className='eyebrow';eyebrow.textContent='CROSS · BÀI LẬP KẾ HOẠCH';
+      const title=document.createElement('h4');title.textContent='Lập kế hoạch dấu cộng trắng';
+      const p=document.createElement('p');p.textContent='Dùng scramble dưới đây trên Rubik thật hoặc mô hình. Quan sát tối đa 15 giây, sau đó giải Cross ở mặt D và tự kiểm tra đủ bốn màu cạnh bên.';
+      const scramble=document.createElement('div');scramble.className='practice-scramble';scramble.textContent=item.scramble;
+      const useScramble=document.createElement('button');useScramble.className='small primary';useScramble.textContent='▶ Mở scramble trên mô hình 3D';
+      useScramble.addEventListener('click',()=>{
+        document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab==='solver'));
+        document.querySelectorAll('.tabpage').forEach(p=>p.classList.toggle('hidden',p.id!=='solver'));
+        if(state.size!==3){$('sizeSelect').value='3';$('sizeSelect').dispatchEvent(new Event('change'));}
+        loadSequence(tokens(item.scramble),'Đã nạp bài Cross luyện tập.');window.scrollTo({top:0,behavior:'smooth'});
+      });
+      info.append(eyebrow,title,p,scramble,useScramble);
+      $('practiceClockHint').textContent='Tập inspection 15 giây hoặc bấm giờ giải Cross.';
+      $('practiceFeedback').textContent='Mục tiêu: đúng đủ 4 cạnh và canh màu với tâm. Không có đáp án move cố định cho mọi scramble.';
+    }else{
+      const c=item, titleText=c.name||c.wca_id||String(c.id||stage.toUpperCase());
+      const img=document.createElement('img');img.alt=`Hình tình huống ${titleText}`;img.loading='lazy';img.src=imageUrl(c.image);img.onerror=()=>{img.style.display='none';const t=document.createElement('div');t.className='tiny muted';t.textContent='Ảnh case không tải được — vẫn có thể luyện bằng mã và tên case.';art.appendChild(t);};art.appendChild(img);
+      const eyebrow=document.createElement('div');eyebrow.className='eyebrow';eyebrow.textContent=`${stage.toUpperCase()} · ${c.group||'CASE'}`;
+      const title=document.createElement('h4');title.textContent=titleText;
+      const p=document.createElement('p');p.textContent=stage==='f2l'?'Quan sát vị trí góc và cạnh mục tiêu. Tự nói cách ghép cặp và chèn vào khe mà không phá Cross.':stage==='oll'?'Nhìn hướng sticker vàng trên U. Nhận dạng hình và nhớ công thức trước khi mở đáp án.':'Nhìn màu bên hông tầng trên. Xác định kiểu hoán vị và hướng cầm khối.';
+      const prompt=document.createElement('p');prompt.innerHTML='<b>Thử thách:</b> Nêu cách nhận dạng, hướng cầm, rồi đọc công thức từ trí nhớ.';
+      info.append(eyebrow,title,p,prompt);
+      $('practiceClockHint').textContent='Bấm giờ để luyện nhận dạng và nhớ công thức.';
+      $('practiceFeedback').textContent='Chưa hiện công thức. Hãy thử nhớ tên case, nhận dạng và thuật toán trước.';
+    }
+    updatePracticeStats();
+  }
+  async function startPractice(){
+    const stage=$('practiceStage').value;state.cfop=stage;document.querySelectorAll('[data-cfop]').forEach(b=>b.classList.toggle('active',b.dataset.cfop===stage));
+    $('crossPanel').classList.toggle('hidden',stage!=='cross');$('catalogPanel').classList.toggle('hidden',stage==='cross');
+    if(stage==='cross'){
+      preparePracticeCard('cross',{scramble:makeCrossScramble()});return;
+    }
+    if(!state.catalogLoaded)await loadCatalogs();
+    const data=state.catalog[stage]||[];
+    if(!data.length){$('practiceFeedback').textContent='Chưa tải được thư viện case. Hãy kiểm tra Internet rồi thử lại.';return;}
+    const last=practiceCurrent?.case;let options=data.filter(c=>c!==last);if(!options.length)options=data;
+    const pick=options[Math.floor(Math.random()*options.length)];preparePracticeCard(stage,pick);
+  }
+  $('openPracticeBtn').addEventListener('click',()=>{$('practicePanel').classList.remove('hidden');$('practiceStage').value=state.cfop;updatePracticeStats();$('practicePanel').scrollIntoView({behavior:'smooth',block:'start'});startPractice();});
+  $('closePracticeBtn').addEventListener('click',()=>{$('practicePanel').classList.add('hidden');stopPracticeClock();});
+  $('newPracticeBtn').addEventListener('click',startPractice);
+  $('practiceNextBtn').addEventListener('click',startPractice);
+  $('practiceStage').addEventListener('change',()=>{updatePracticeStats();startPractice();});
+  $('practiceHintBtn').addEventListener('click',showPracticeHint);
+  $('practiceAnswerBtn').addEventListener('click',revealPracticeAnswer);
+  document.querySelectorAll('#practiceRatings button').forEach(btn=>btn.addEventListener('click',()=>{
+    if(!practiceCurrent||!practiceRevealed)return;
+    const rating=btn.dataset.rating,key=practiceCurrent.stage==='cross'?'cross:planning':`${practiceCurrent.stage}:${practiceCurrent.case.id||practiceCurrent.case.wca_id||practiceCurrent.case.name||practiceCurrent.case.notation}`;
+    const stat=practiceStats[key]||{attempts:0,again:0,hard:0,good:0,easy:0,last:''};stat.attempts++;stat[rating]++;stat.last=new Date().toISOString();practiceStats[key]=stat;persistPractice();
+    const labels={again:'Đã ghi nhận: case này sẽ cần ôn lại nhiều hơn.',hard:'Đã ghi nhận: bạn còn hơi phân vân, hãy lặp lại sớm.',good:'Tốt! Đã ghi nhận bạn nhớ được case này.',easy:'Rất tốt! Đã ghi nhận case này khá vững.'};
+    $('practiceFeedback').textContent=labels[rating];document.querySelectorAll('#practiceRatings button').forEach(b=>b.disabled=true);updatePracticeStats();stopPracticeClock();
+  }));
+  updatePracticeStats();
+
+  // Player ready / fallback hint
+  customElements.whenDefined('twisty-player').then(()=>{ $('cubeFallback').style.display='none'; }).catch(()=>{$('cubeFallback').style.display='block';});
+  setTimeout(()=>{if(!customElements.get('twisty-player'))$('cubeFallback').style.display='block';},4500);
+  renderButtons();refreshViewer();initColors();
+})();
+</script>
+</body>
+</html>
